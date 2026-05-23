@@ -1,0 +1,175 @@
+Rehnuma — Best Light Mode Color Palette (Premium AI SaaS)
+
+For Rehnuma, the light mode should feel:
+
+Intelligent
+Calm
+Trustworthy
+Futuristic
+Accessible
+Premium AI product
+
+The ideal direction is:
+
+“Apple + Linear + OpenAI + Notion AI”
+
+Avoid overly bright startup colors.
+Use soft whites, cool blues, and elegant gradients.
+
+PRIMARY LIGHT MODE PALETTE
+Backgrounds
+Main Background
+
+#F7FAFF
+Soft cool white with slight blue tint.
+
+Secondary Background
+
+#EEF4FF
+
+Card / Glass Surface
+
+#FFFFFF
+
+Elevated Surface
+
+#F9FBFF
+
+Sidebar Background
+
+#F3F7FD
+
+PRIMARY BRAND COLORS
+Main Brand Blue
+
+#2563EB
+
+Modern intelligent blue.
+
+Accent Blue
+
+#3B82F6
+
+Used for:
+
+Buttons
+Active states
+Voice orb
+Hover effects
+Soft Cyan Accent
+
+#22D3EE
+
+Used for:
+
+Research mode
+Live indicators
+AI glow effects
+Elegant Purple
+
+#7C3AED
+
+Used for:
+
+Agent mode
+Automation states
+AI execution glow
+Emerald Green
+
+#10B981
+
+Used for:
+
+Guide mode
+Success states
+Confirmation UI
+TEXT COLORS
+Primary Text
+
+#0F172A
+
+Very dark slate.
+
+Secondary Text
+
+#475569
+
+Muted Text
+
+#94A3B8
+
+BORDER COLORS
+Main Border
+
+#DCE6F5
+
+Soft Border
+
+#E8EEF8
+
+MODE COLOR SYSTEM
+PLAN MODE
+Primary: #2563EB
+Background Tint: #EAF2FF
+AGENT MODE
+Primary: #7C3AED
+Background Tint: #F3E8FF
+GUIDE MODE
+Primary: #10B981
+Background Tint: #ECFDF5
+RESEARCH MODE
+Primary: #06B6D4
+Background Tint: #ECFEFF
+PREMIUM GRADIENTS
+Main AI Gradient
+linear-gradient(135deg, #2563EB 0%, #7C3AED 100%)
+Voice Orb Gradient
+linear-gradient(135deg, #3B82F6 0%, #22D3EE 100%)
+Research Gradient
+linear-gradient(135deg, #06B6D4 0%, #3B82F6 100%)
+Guide Gradient
+linear-gradient(135deg, #10B981 0%, #22D3EE 100%)
+UI EFFECTS
+Shadows
+
+Use soft modern shadows:
+
+box-shadow: 0 8px 30px rgba(37, 99, 235, 0.08);
+Glassmorphism
+backdrop-filter: blur(14px);
+background: rgba(255,255,255,0.75);
+BUTTON STYLE
+Primary Button
+Background: #2563EB
+Hover: #1D4ED8
+Text: White
+Secondary Button
+Background: White
+Border: #DCE6F5
+Hover Background: #F3F7FD
+RECOMMENDED TYPOGRAPHY
+Headings
+Inter
+Satoshi
+SF Pro Display
+Urdu Support
+Noto Nastaliq Urdu
+BEST OVERALL COMBINATION
+
+If you want the cleanest and most premium combination:
+
+Element	Color
+Background	#F7FAFF
+Primary Blue	#2563EB
+Cyan Accent	#22D3EE
+Purple Accent	#7C3AED
+Text	#0F172A
+Card Background	#FFFFFF
+
+This combination gives:
+
+futuristic AI feel
+strong accessibility
+elegant modern SaaS appearance
+excellent contrast
+premium hackathon presentation quality

@@ -20,10 +20,13 @@ const MODES = [
     num: "01",
     id: "plan",
     label: "Plan Mode",
-    color: "bg-violet-600",
-    lightBg: "bg-violet-50",
-    lightBorder: "border-violet-200",
-    textColor: "text-violet-600",
+    btnClass: "btn-mode-plan",
+    /* hex colours used in inline styles */
+    hex:        "#2563EB",
+    hexDark:    "#1849B4",
+    lightBg:    "bg-blue-50",
+    lightBorder:"border-blue-200",
+    textColor:  "text-blue-700",
     icon: ClipboardList,
     headline: "Break it down\nbefore you begin.",
     desc: "Rehnuma analyzes the task, consults the relevant portal, and produces a numbered checklist you can track step by step — before touching anything.",
@@ -37,10 +40,12 @@ const MODES = [
     num: "02",
     id: "agent",
     label: "Agent Mode",
-    color: "bg-blue-600",
-    lightBg: "bg-blue-50",
-    lightBorder: "border-blue-200",
-    textColor: "text-blue-600",
+    btnClass: "btn-mode-agent",
+    hex:        "#7C3AED",
+    hexDark:    "#5B21B6",
+    lightBg:    "bg-violet-50",
+    lightBorder:"border-violet-200",
+    textColor:  "text-violet-700",
     icon: Zap,
     headline: "Sit back.\nLet the agent act.",
     desc: "Rehnuma takes control of a separate browser window, navigates the form, fills fields, clicks buttons — you just watch and confirm critical decisions.",
@@ -54,10 +59,12 @@ const MODES = [
     num: "03",
     id: "guide",
     label: "Guide Mode",
-    color: "bg-emerald-600",
-    lightBg: "bg-emerald-50",
-    lightBorder: "border-emerald-200",
-    textColor: "text-emerald-600",
+    btnClass: "btn-mode-guide",
+    hex:        "#10B981",
+    hexDark:    "#047857",
+    lightBg:    "bg-emerald-50",
+    lightBorder:"border-emerald-200",
+    textColor:  "text-emerald-700",
     icon: GraduationCap,
     headline: "Do it yourself,\nwith an expert beside you.",
     desc: "Rehnuma narrates each step in Urdu or English, points to exactly where to click, and catches your mistakes before they become errors.",
@@ -71,10 +78,12 @@ const MODES = [
     num: "04",
     id: "research",
     label: "Research Mode",
-    color: "bg-amber-600",
-    lightBg: "bg-amber-50",
-    lightBorder: "border-amber-200",
-    textColor: "text-amber-600",
+    btnClass: "btn-mode-research",
+    hex:        "#06B6D4",
+    hexDark:    "#0E7490",
+    lightBg:    "bg-cyan-50",
+    lightBorder:"border-cyan-200",
+    textColor:  "text-cyan-700",
     icon: Search,
     headline: "Deep answers\nfrom authoritative sources.",
     desc: "Query eligibility rules, tax brackets, or NADRA procedures. Rehnuma searches official sources, cross-references, and delivers a concise cited answer.",
@@ -222,7 +231,7 @@ export default function Home() {
           <button
             data-testid="button-start-nav"
             onClick={() => setDialogOpen(true)}
-            className="flex items-center gap-2 h-9 px-5 rounded-lg bg-primary text-white text-sm font-medium hover:bg-primary/90 transition-colors shadow-sm"
+            className="btn btn-sm btn-primary"
           >
             Start Session
             <ArrowRight className="w-3.5 h-3.5" />
@@ -275,14 +284,14 @@ export default function Home() {
             <button
               data-testid="button-start-session"
               onClick={() => setDialogOpen(true)}
-              className="flex items-center gap-2.5 h-12 px-8 rounded-xl bg-primary text-white text-base font-semibold hover:bg-primary/90 transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0"
+              className="btn btn-md btn-primary"
             >
               <img src="/logo-transparent.png" alt="" className="w-5 h-5 object-contain brightness-0 invert" />
               Start Session
             </button>
             <button
               onClick={() => setDialogOpen(true)}
-              className="flex items-center gap-2 h-12 px-8 rounded-xl border border-border bg-card text-base font-medium text-foreground hover:bg-secondary transition-colors"
+              className="btn btn-md btn-secondary"
             >
               Try Demo
             </button>
@@ -365,7 +374,8 @@ export default function Home() {
                           className="flex items-start gap-2.5 text-sm text-foreground/80"
                         >
                           <div
-                            className={`mt-1 w-1.5 h-1.5 rounded-full ${mode.color} shrink-0`}
+                            className="mt-1 w-1.5 h-1.5 rounded-full shrink-0"
+                            style={{ backgroundColor: mode.hex }}
                           />
                           {pt}
                         </li>
@@ -374,7 +384,7 @@ export default function Home() {
 
                     <button
                       onClick={() => setDialogOpen(true)}
-                      className={`inline-flex items-center gap-2 h-10 px-5 rounded-lg ${mode.color} text-white text-sm font-semibold hover:opacity-90 transition-opacity shadow-sm mt-2`}
+                      className={`btn btn-sm mt-2 ${mode.btnClass}`}
                     >
                       Try {mode.label.split(" ")[0]} Mode
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -395,7 +405,8 @@ export default function Home() {
                       />
                       {/* Icon */}
                       <div
-                        className={`relative z-10 w-24 h-24 rounded-2xl ${mode.color} flex items-center justify-center shadow-2xl`}
+                        className="relative z-10 w-24 h-24 rounded-2xl flex items-center justify-center shadow-2xl"
+                        style={{ backgroundColor: mode.hex }}
                       >
                         <Icon
                           className="w-12 h-12 text-white"
@@ -478,7 +489,7 @@ export default function Home() {
           <button
             data-testid="button-cta-final"
             onClick={() => setDialogOpen(true)}
-            className="inline-flex items-center gap-2.5 h-13 px-10 rounded-xl bg-primary text-white text-base font-semibold hover:bg-primary/90 transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 py-3"
+            className="btn btn-lg btn-primary"
           >
             <img src="/logo-transparent.png" alt="" className="w-5 h-5 object-contain brightness-0 invert" />
             Start a Free Session

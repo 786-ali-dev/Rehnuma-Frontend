@@ -139,16 +139,14 @@ function RealModeControls() {
               controls={{ microphone: true, camera: false, screenShare: false, leave: false }}
               className="[&_.lk-button]:rounded-lg [&_.lk-button]:border [&_.lk-button]:text-sm [&_.lk-button]:px-4 [&_.lk-button]:py-2"
             />
-            <Button
+            <button
               data-testid="button-disconnect"
-              variant="outline"
-              size="sm"
-              className="text-destructive border-destructive/30 hover:bg-destructive/10"
+              className="btn btn-sm btn-danger"
               onClick={handleDisconnect}
             >
-              <LogOut className="w-4 h-4 mr-1.5" />
+              <LogOut className="w-4 h-4" />
               End Session
-            </Button>
+            </button>
           </div>
         </div>
       </div>
@@ -237,16 +235,14 @@ function DemoLeftPanel() {
             {isActive ? "Recording…" : "Hold SPACE to speak"}
           </span>
         </div>
-        <Button
+        <button
           data-testid="button-disconnect"
-          variant="outline"
-          size="sm"
-          className="text-destructive border-destructive/30 hover:bg-destructive/10"
+          className="btn btn-sm btn-danger"
           onClick={handleDisconnect}
         >
-          <LogOut className="w-4 h-4 mr-1.5" />
+          <LogOut className="w-4 h-4" />
           End
-        </Button>
+        </button>
       </div>
     </div>
   );

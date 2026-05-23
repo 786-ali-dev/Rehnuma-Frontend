@@ -79,18 +79,18 @@ export function ConnectDialog({ open, onOpenChange }: { open: boolean; onOpenCha
           </p>
         </div>
         <DialogFooter>
-          <Button
+          <button
             data-testid="button-connect"
             disabled={!name.trim() || loading}
             onClick={handleConnect}
-            className="w-full"
+            className="btn btn-md btn-primary w-full disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none"
           >
             {loading ? (
-              <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Connecting…</>
+              <><Loader2 className="w-4 h-4 animate-spin" />Connecting…</>
             ) : (
               "Connect"
             )}
-          </Button>
+          </button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
