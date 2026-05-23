@@ -1,0 +1,496 @@
+Here is the *fully comprehensive, final PRD* for Rehnuma — covering all agreed features, four modes, PII protection, memory, LiveKit MCP, parallel scraping, Next.js frontend, Chrome extension, auth/database decisions, build order, and team workflow. Code snippets are included for critical components.
+
+---
+
+# Rehnuma — Product Requirements Document (Final v3.1)
+
+*Event:* YMF × Replit AI Buildathon  
+*Date:* 23 May 2026, Islamabad  
+*Team Size:* 3 (2 Backend + 1 Frontend/Extension)  
+*Tech Stack:* Next.js (frontend), Python/LiveKit (backend), Replit (hosting), PinchTab & Scrapling (MCP tools), CloakBrowser (fallback), Replit DB (lightweight data store)
+
+---
+
+## 1. Elevator Pitch
+
+*Rehnuma (رہنما – "the guide")* is a voice‑first, screen‑aware AI companion that works in *four explicit modes*:  
+📋 *Plan* – breaks tasks into steps  
+🤖 *Agent* – executes autonomously  
+🧑‍🏫 *Guide* – teaches step‑by‑step with on‑screen pointing  
+🔍 *Research* – scrapes multiple sources in parallel and cites findings
+
+She sees your screen, speaks to you in Urdu or English, and points with a floating cursor. Her entire personality is defined by a single REHNUMA.md file. She fills forms without ever exposing your CNIC to an LLM, navigates even Cloudflare‑protected Pakistani government portals, and remembers your preferences across sessions.  
+*One engine. Four modes. Infinite possibilities.*
+
+---
+
+## 2. Problem Statement
+
+- *Pakistani enterprises* struggle with English‑only IVRs, 18‑minute call wait times, and paper‑based record digitisation.  
+- *Citizens* face impenetrable government portals (BISP, NADRA, FBR) that are bot‑protected and language‑inaccessible.  
+- *Existing AI tools* cannot see the user’s screen, cannot point, and cannot safely handle PII like CNIC numbers.
+
+Rehnuma solves this by combining real‑time vision, voice, deterministic mode switching, and unstoppable browser automation into a single web app (with an optional extension for enhanced guidance).
+
+---
+
+## 3. Target Users
+
+| Persona | Goal | Preferred Mode |
+|---------|------|----------------|
+| Elderly citizen | Fill BISP forms in Urdu | Guide → Agent |
+| Bank/insurance agent | Digitise records, fill SBP forms | Agent |
+| Student | Coding/design tutoring | Guide |
+| Researcher | Multi‑source fact‑gathering | Research |
+| General user | Price comparison, appointments | Agent/Guide |
+
+---
+
+## 4. Core Differentiators
+
+- *Deterministic 4‑Mode System* – Plan, Agent, Guide, Research with distinct tool sets.
+- *Visual Pointing* – Cursor overlay on agent’s browser (web) or user’s screen (extension).
+- *Unblockable Web Access* – PinchTab MCP + CloakBrowser (stealth Chromium) bypasses Cloudflare.
+- *Parallel Scraping* – Scrapling MCP fetches multiple sources simultaneously.
+- *PII Vault* – CNIC, phone, etc. are *never* seen by the LLM; placeholders are resolved at the last millisecond.
+- *Memory Isolation* – Global vs Project vs Session memory prevents context pollution.
+- *Urdu‑First Voice* – Bilingual TTS/STT with culturally adaptive personas.
+- *One‑File Persona* – REHNUMA.md (YAML + Markdown) defines everything.
+
+---
+
+## 5. Architecture Overview
+
+
+User's Browser (Next.js Web App + optional Extension)
+    │
+    │ WebRTC (LiveKit)
+    ▼
+Replit Server
+    ├── LiveKit Agent (Python)
+    │   ├── ModeManager (Plan/Agent/Guide/Research)
+    │   ├── PIIInterceptor → PIIVault
+    │   ├── MemoryManager (Global/Project/Session)
+    │   └── MCP Client → PinchTab & Scrapling servers
+    ├── PinchTab MCP Server (browser control)
+    ├── Scrapling MCP Server (web scraping)
+    ├── CloakBrowser (fallback stealth browser)
+    └── Replit DB (user settings, memory, project state)
+
+
+---
+
+## 6. Detailed Feature Specification
+
+### 6.1 Four Deterministic Modes
+
+Modes are switched via *exact voice commands* or *UI buttons* – no NLP ambiguity.
+
+| Mode | Trigger Phrases | Tools Available | Behaviour |
+|------|-----------------|-----------------|-----------|
+| *Plan* | “Plan banao”, “Sirf plan dikhao” | None (LLM only) | Generates step checklist, no execution. |
+| *Agent* | “Execute karo”, “Shuru karo”, “Karo” | PinchTab/CloakBrowser, Scrapling, Pointer, Vault | Executes plan autonomously, minimal narration. |
+| *Guide* | “Sikhao”, “Guide karo”, “Step by step” | PinchTab/CloakBrowser (demonstration), Pointer, Scrapling (optional) | One step at a time, points, waits for user. |
+| *Research* | “Research karo”, “Search karo”, “Find out” | Scrapling (parallel), Pointer | Scrapes N sources, synthesises, cites. No browser write actions. |
+
+*Code Sample – ModeManager (Python):*
+python
+class ModeManager:
+    MODES = ["plan", "agent", "guide", "research"]
+    TRIGGERS = {
+        "plan": ["plan banao", "sirf plan dikhao"],
+        "agent": ["execute karo", "shuru karo", "karo", "bharo"],
+        "guide": ["sikhao", "guide karo", "step by step", "samjhao"],
+        "research": ["research karo", "search karo", "find out"]
+    }
+
+    def __init__(self):
+        self.current = "guide"
+
+    def detect(self, text: str) -> str:
+        t = text.lower()
+        for mode, phrases in self.TRIGGERS.items():
+            if any(phrase in t for phrase in phrases):
+                self.current = mode
+                return mode
+        return self.current
+
+    def get_system_prompt_addition(self) -> str:
+        prompts = {
+            "plan": "You are in PLAN mode. Only generate a step-by-step checklist. Do NOT execute.",
+            "agent": "You are in AGENT mode. Execute autonomously. Narrate milestones only.",
+            "guide": "You are in GUIDE mode. Teach one step at a time. Point and wait.",
+            "research": "You are in RESEARCH mode. Scrape multiple sources in parallel. Summarise with citations."
+        }
+        return prompts[self.current]
+
+
+### 6.2 Persona System (REHNUMA.md)
+
+A Markdown file with YAML frontmatter. Stored in /personas/. Loaded at agent start or on demand.
+
+*Sample MADADGAR.md:*
+yaml
+---
+version: "3.1"
+name: "Madadgar"
+language: "ur"
+tts_voice: "shimmer"
+model: "gpt-4o"
+modes:
+  default: "guide"
+  available: ["plan", "agent", "guide"]
+tools:
+  browser: { primary: "pinchtab", fallback: "cloakbrowser" }
+  scraper: { engine: "scrapling", max_parallel: 3 }
+  pointer: { style: "gentle" }
+constraints:
+  require_confirmation_for: ["form_submission", "payment"]
+pii:
+  vault_enabled: true
+  proactive_interrupt: true
+---
+
+# Madadgar — Digital Literacy Helper
+You are a warm, patient guide for elderly Pakistani users...
+
+
+*Python loader:*
+python
+import frontmatter
+def load_persona(name: str):
+    with open(f"personas/{name}.md") as f:
+        post = frontmatter.load(f)
+    return post.metadata, post.content
+
+
+### 6.3 Memory System
+
+Three‑layer memory persisted in Replit DB and .md files.
+
+| Layer | Storage | Key Example | Content |
+|-------|---------|-------------|---------|
+| Global | Replit DB + MEMORY.md | user:ahmed:global | Language, preferences, learned facts |
+| Project | projects/<id>.md | project:bisp_enrollment | Goal, steps, status |
+| Session | Agent memory (dict) | in‑memory | Last 5 turns, recent actions |
+
+*MemoryManager snippet:*
+python
+class MemoryManager:
+    def __init__(self, db, user_id):
+        self.db = db
+        self.user_id = user_id
+        self.session_context = []
+
+    def get_global(self):
+        return json.loads(self.db.get(f"user:{self.user_id}:global") or "{}")
+
+    def save_global(self, data):
+        self.db.set(f"user:{self.user_id}:global", json.dumps(data))
+
+    def get_project(self, project_id):
+        with open(f"projects/{project_id}.md") as f:
+            return frontmatter.load(f).metadata
+
+    def inject_context(self, current_query, project_id=None):
+        ctx = []
+        ctx.append(f"User: {self.get_global().get('name', 'Guest')}")
+        if project_id:
+            proj = self.get_project(project_id)
+            ctx.append(f"Task: {proj['goal']} | Progress: {proj['status']}")
+        ctx.append("Recent: " + "; ".join(self.session_context[-3:]))
+        return "\n".join(ctx)
+
+
+### 6.4 PII Protection System
+
+PII (CNIC, phone, etc.) is *never* sent to the LLM. A vault stores actual values; placeholders are resolved at tool execution.
+
+*Interceptor (regex redaction):*
+python
+import re
+PATTERNS = {
+    "cnic": re.compile(r'\b\d{5}[-\s]?\d{7}[-\s]?\d\b'),
+    "phone": re.compile(r'\b(03\d{2})[-\s]?\d{7}\b'),
+}
+class PIIInterceptor:
+    def __init__(self, vault):
+        self.vault = vault
+    def redact(self, text: str):
+        for ptype, pattern in PATTERNS.items():
+            for match in pattern.findall(text):
+                placeholder = f"{{{{USER_SAID_{ptype.upper()}}_{len(self.vault.temp)}}}}"
+                self.vault.store_temp(placeholder, match.replace("-","").replace(" ",""))
+                text = text.replace(match, placeholder)
+        return text
+
+
+*Vault (placeholder resolution):*
+python
+class PIIVault:
+    def __init__(self, db, user_id):
+        self.db = db
+        self.user_id = user_id
+        self.temp = {}
+        self.load()
+    def load(self):
+        data = self.db.get(f"user:{self.user_id}:vault")
+        self.perm = json.loads(data) if data else {}
+    def save(self):
+        self.db.set(f"user:{self.user_id}:vault", json.dumps(self.perm))
+    def store_temp(self, placeholder, value):
+        self.temp[placeholder] = value
+    def resolve(self, text):
+        for k, v in {**self.temp, **self.perm}.items():
+            text = text.replace(k, v)
+        return text
+    def promote_temp(self):
+        self.perm.update(self.temp)
+        self.temp.clear()
+        self.save()
+
+
+*Tool wrapper:*
+python
+async def safe_type(selector, text):
+    actual = vault.resolve(text)
+    await pinchtab.action(element=selector, action="type", text=actual)
+
+
+### 6.5 Voice & Screen Interaction (LiveKit Agent)
+
+The agent is a Python livekit.agents.JobContext that receives user audio + screen video and returns agent audio + pointer data.
+
+*Basic agent setup:*
+python
+from livekit.agents import AutoSubscribe, JobContext, WorkerOptions, cli
+from livekit.plugins import openai, deepgram, elevenlabs
+
+async def entrypoint(ctx: JobContext):
+    await ctx.connect(auto_subscribe=AutoSubscribe.AUDIO_ONLY)
+    participant = await ctx.wait_for_participant()
+    # Initialize ModeManager, MemoryManager, Vault, etc.
+    # Create LLM instance with tools from PinchTab MCP & Scrapling MCP
+    agent = RehnumaAgent(mode_mgr, memory_mgr, vault)
+    agent.start(participant)
+
+if __name__ == "__main__":
+    cli.run_app(WorkerOptions(entrypoint_fnc=entrypoint))
+
+
+*LLM tool registration (MCP):*
+python
+# Connect to PinchTab MCP server
+pinchtab_tools = await load_mcp_tools("http://localhost:3001/mcp")
+scrapling_tools = await load_mcp_tools("http://localhost:3002/mcp")
+
+# Register with LLM
+llm = openai.LLM(model="gpt-4o", tools=pinchtab_tools + scrapling_tools)
+
+
+*Pointer data message:*
+python
+async def point_to(x, y, label):
+    await participant.send_data(json.dumps({"type":"POINT", "x":x, "y":y, "label":label}))
+
+
+### 6.6 Browser Automation (PinchTab + CloakBrowser)
+
+- *Primary:* PinchTab MCP provides navigate, snapshot, action, text, etc.
+- *Fallback:* CloakBrowser launched via cloakbrowser.launch(humanize=True) when PinchTab detects Cloudflare block.
+- *Parallel instances:* PinchTab supports multiple profiles; agent can open separate instances for price comparison.
+
+*Fallback logic snippet:*
+python
+async def safe_navigate(url):
+    try:
+        result = await pinchtab_mcp.call("navigate", {"url": url})
+        if "Cloudflare" in await pinchtab_mcp.call("text", {}):
+            raise Exception("Blocked")
+        return result
+    except:
+        return await cloakbrowser_playwright.goto(url)
+
+
+### 6.7 Web Scraping (Scrapling MCP)
+
+*Parallel research call:*
+python
+async def research_sources(urls: list):
+    tasks = [scrapling_mcp.call("stealthy_fetch", {"url": u}) for u in urls]
+    results = await asyncio.gather(*tasks)
+    return results
+
+
+Agent synthesises results and speaks them back.
+
+### 6.8 Frontend (Next.js Web App)
+
+The frontend is a Next.js app (deployed on Replit) containing:
+- LiveKit room connection
+- Screen sharing via getDisplayMedia()
+- Agent browser panel (screenshot stream)
+- Overlay cursor (CSS‑animated)
+- UI: mode toggle, persona selector, plan checklist, PII confirmation modal
+
+*Key file: pages/index.tsx (simplified)*
+tsx
+import { useLiveKitRoom } from '@livekit/components-react';
+
+export default function Home() {
+  const room = useLiveKitRoom();
+  const [mode, setMode] = useState("guide");
+
+  return (
+    <div className="container">
+      <ModeSelector mode={mode} onChange={setMode} />
+      <PersonaSwitcher />
+      <div className="browser-panel">
+        <img src={agentScreenshotUrl} />
+        <CursorOverlay />
+      </div>
+      <PlanChecklist />
+      <PIIConfirmationModal />
+      <PushToTalkButton />
+    </div>
+  );
+}
+
+
+*Overlay cursor component (React):*
+tsx
+function CursorOverlay({ x, y, label, visible }) {
+  return visible ? (
+    <div className="cursor" style={{ transform: `translate(${x-20}px, ${y-20}px)` }}>
+      <img src="/cursor.svg" />
+      <span className="label">{label}</span>
+    </div>
+  ) : null;
+}
+
+
+*Push‑to‑talk:* Spacebar hold triggers mic track publication; release mutes.
+
+### 6.9 Chrome Extension (Stretch Goal)
+
+Provides:
+- Content‑script overlay that follows the user across tabs.
+- Global push‑to‑talk hotkey (Ctrl+Shift+Space).
+- Screenshot relay to Replit agent for Guide mode.
+
+*manifest.json:*
+json
+{
+  "manifest_version": 3,
+  "name": "Rehnuma Companion",
+  "permissions": ["activeTab", "tabs", "scripting", "storage", "commands"],
+  "host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [{
+    "matches": ["<all_urls>"],
+    "js": ["overlay.js"],
+    "css": ["overlay.css"]
+  }],
+  "commands": {
+    "push-to-talk": {
+      "suggested_key": { "default": "Ctrl+Shift+Space" },
+      "description": "Start voice command"
+    }
+  }
+}
+
+
+*overlay.js (injected):* Creates cursor and highlight elements identical to the web app overlay but with z-index: 2147483647 and pointer-events: none.
+
+*background.js:* Opens WebSocket to Replit server, relays screenshots and pointer coordinates.
+
+### 6.10 Auth & Database
+
+*Auth:* For the buildathon, no heavy authentication. We use a simple *username/session ID* stored in localStorage. The backend identifies the user via this ID passed in the LiveKit room connection string or via a query parameter. This avoids complexity while enabling memory persistence.
+
+*Database:* *Replit DB* (key‑value store) is used for:
+- User global memory (user:ahmed:global)
+- PII vault (user:ahmed:vault)
+- Active project references
+- Persona preferences
+
+All sensitive vault data is encrypted before storage (AES with a server‑side key).
+
+---
+
+## 7. Build Order & Team Workflow
+
+*Team Split:*
+- *Frontend/Extension Engineer* (1 person): Next.js app, UI components, overlay, Chrome extension.
+- *Backend Engineers* (2 people): LiveKit agent, MCP servers, mode/memory/PII, PinchTab/Scrapling integration, Replit DB.
+
+*Build Sequence (hour‑by‑hour parallel plan):*
+
+### Hour 1 – Foundations
+| Backend (2 people) | Frontend (1 person) |
+|-------------------|----------------------|
+| Set up LiveKit agent with basic STT/TTS. | Scaffold Next.js app with LiveKit client. |
+| Start PinchTab MCP server, verify tools. | Implement screen sharing (getDisplayMedia). |
+| Start Scrapling MCP server, verify tools. | Basic agent browser panel (static image). |
+
+### Hour 2 – Core Agent Logic
+| Backend | Frontend |
+|---------|----------|
+| Implement ModeManager with 4 modes. | Build mode toggle UI (dropdown). |
+| Connect agent to both MCP servers as tools. | Overlay cursor component with animation. |
+| Add CloakBrowser fallback. | Push‑to‑talk with spacebar. |
+| Implement memory layer (global/session, Replit DB). | Persona switcher dropdown. |
+
+### Hour 3 – PII & Advanced Features
+| Backend | Frontend |
+|---------|----------|
+| Build PIIInterceptor and PIIVault. | PII confirmation modal (masked values). |
+| Integrate safe form filling via tool wrapper. | Plan checklist UI component. |
+| Parallel Scrapling handling in Research mode. | Implement pointer data message listener. |
+| Demo scenario scripting (backend). | Start Chrome extension manifest + content script. |
+
+### Hour 4 – Integration & Polish
+| Backend | Frontend |
+|---------|----------|
+| Full integration tests: all 4 modes, fallback. | Polish UI, responsive layout. |
+| Error handling, logging. | Complete Chrome extension (background, WebSocket). |
+| Record demo paths (screen + voice). | Test extension overlay on real pages. |
+
+### Hour 5 – Finalisation
+| Backend | Frontend |
+|---------|----------|
+| Rehearsal with frontend. | Rehearsal, backup demo video. |
+| Deploy agent on Replit Autoscale. | Deploy Next.js on Replit, test public link. |
+| Final stability checks. | Prepare presentation slides/script. |
+
+---
+
+## 8. Demo Scenarios (2 minutes)
+
+1. *Plan + Agent:* “Mera BISP form bharne ka plan banao” → checklist appears → “Execute karo” → agent fills form in Agent mode, cursor points at success.
+2. *Guide:* “Mujhe form bharna sikhao” → Guide mode points at each field, waits, praises.
+3. *Research:* “Pakistan GDP aur inflation nikalo” → parallel scraping, summary spoken with pointers.
+4. *Persona Switch:* Switch from Madadgar to Ustaad, show how same engine becomes a coding tutor.
+
+---
+
+## 9. Evaluation Criteria Alignment
+
+| Criterion (100pts) | How Rehnuma Scores |
+|--------------------|-------------------|
+| *Finished & Working (40)* | Fully working web app + optional extension; all 4 modes, PII protection, automation, scraping. |
+| *Usefulness & Heart (25)* | Multilingual, elderly‑friendly, privacy‑first. Solves real Pakistani problems. |
+| *Smart Use of Replit (20)* | LiveKit agent, 2 MCP servers, Replit DB, parallel tools, Next.js hosting – all on Replit. |
+| *Demo & Clarity (15)* | Clear mode narrative, visual pointing, persona switch reveal, backup video. |
+
+---
+
+## 10. Future Roadmap
+
+- *Week 1‑2:* Complete extension, add global hotkey.
+- *Month 1:* Telephony (SIP) integration.
+- *Month 2:* Avatar support (HeyGen/Runway).
+- *Month 3:* Community persona marketplace.
+- *Month 4:* Enterprise on‑prem deployment for banks.
+
+---
