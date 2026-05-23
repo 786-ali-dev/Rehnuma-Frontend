@@ -362,7 +362,8 @@ export default function Home() {
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
-            backgroundImage: "radial-gradient(circle at 1px 1px, #dce6f5 1px, transparent 0)",
+            backgroundImage:
+              "radial-gradient(circle at 1px 1px, #dce6f5 1px, transparent 0)",
             backgroundSize: "36px 36px",
           }}
         />
@@ -370,11 +371,6 @@ export default function Home() {
         <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[500px] rounded-full bg-blue-100/70 blur-3xl pointer-events-none" />
 
         <div className="relative z-10 max-w-4xl mx-auto text-center space-y-6">
-          <div className="hero-eyebrow opacity-0 inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-blue-200 bg-blue-50 text-xs font-semibold text-blue-700">
-            <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse" />
-            Built for the YMF × Replit AI Buildathon 2026
-          </div>
-
           <h1
             className="font-bold tracking-tight text-slate-900"
             style={{ fontSize: "clamp(2.8rem, 7vw, 5.5rem)", lineHeight: 1.08 }}
@@ -507,7 +503,10 @@ export default function Home() {
               <div
                 key={i}
                 className="relative rounded-2xl p-6 bg-white border border-slate-200 hover:border-blue-300 hover:shadow-md transition-all"
-                style={{ boxShadow: "0 1px 3px rgba(15,23,42,0.04), 0 8px 24px -12px rgba(37,99,235,0.06)" }}
+                style={{
+                  boxShadow:
+                    "0 1px 3px rgba(15,23,42,0.04), 0 8px 24px -12px rgba(37,99,235,0.06)",
+                }}
               >
                 <div className="text-[3rem] font-black leading-none text-blue-100 mb-3">
                   {s.n}
@@ -775,7 +774,10 @@ export default function Home() {
             </span>
           </div>
           <div className="flex items-center gap-5 text-xs text-slate-500">
-            <a href="#features" className="hover:text-primary transition-colors">
+            <a
+              href="#features"
+              className="hover:text-primary transition-colors"
+            >
               Features
             </a>
             <a

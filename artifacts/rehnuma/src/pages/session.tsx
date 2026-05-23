@@ -101,13 +101,6 @@ function AgentStateCard() {
 function LiveKitVisualizer() {
   const { state, audioTrack } = useVoiceAssistant();
 
-  const bgColor =
-    {
-      speaking: "bg-emerald-100",
-      listening: "bg-blue-100",
-      thinking: "bg-violet-100",
-    }[state] ?? "bg-slate-100";
-
   return (
     <div
       className={`relative flex flex-col items-center justify-center rounded-xl border border-border overflow-hidden transition-colors duration-500 ${bgColor} p-6`}
@@ -320,7 +313,6 @@ function SessionHeader() {
         </span>
       </div>
       <div className="flex items-center gap-3">
-        <PersonaSwitcher />
         <div className="w-px h-4 bg-border" />
         <Link href="/settings" data-testid="link-settings">
           <button
@@ -380,7 +372,6 @@ export default function Session() {
 
   const rightPanel = (
     <div className="flex-1 flex flex-col min-h-0 bg-background">
-      <StatusBar />
       <ModeSelector />
       <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
         <ChatTranscript />
@@ -404,7 +395,6 @@ export default function Session() {
           </div>
         </div>
         <div className="flex-1 flex flex-col min-h-0">
-          <StatusBar />
           <ModeSelector />
           <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
             <ChatTranscript />
@@ -449,7 +439,6 @@ export default function Session() {
         </div>
         {/* Right panel */}
         <div className="flex-1 flex flex-col min-h-0">
-          <StatusBar />
           <ModeSelector />
           <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
             <ChatTranscript />
