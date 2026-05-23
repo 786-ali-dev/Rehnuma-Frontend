@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { ConnectDialog } from "@/components/ConnectDialog";
-import Prism from "@/components/Prism";
 import {
   ArrowRight,
   ChevronDown,
@@ -179,13 +178,43 @@ export default function Home() {
   // ── Hero entrance animation ──
   useEffect(() => {
     const ctx = gsap.context(() => {
-      gsap.timeline({ defaults: { ease: "power3.out" } })
-        .fromTo(".hero-eyebrow", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5 })
-        .fromTo(".hero-line-1", { opacity: 0, y: 48 }, { opacity: 1, y: 0, duration: 0.7 }, "-=0.2")
-        .fromTo(".hero-line-2", { opacity: 0, y: 48 }, { opacity: 1, y: 0, duration: 0.7 }, "-=0.5")
-        .fromTo(".hero-desc",   { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6 }, "-=0.4")
-        .fromTo(".hero-cta-wrap", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5 }, "-=0.35")
-        .fromTo(".hero-scroll", { opacity: 0 }, { opacity: 1, duration: 0.4 }, "-=0.1");
+      gsap
+        .timeline({ defaults: { ease: "power3.out" } })
+        .fromTo(
+          ".hero-eyebrow",
+          { opacity: 0, y: 16 },
+          { opacity: 1, y: 0, duration: 0.5 },
+        )
+        .fromTo(
+          ".hero-line-1",
+          { opacity: 0, y: 48 },
+          { opacity: 1, y: 0, duration: 0.7 },
+          "-=0.2",
+        )
+        .fromTo(
+          ".hero-line-2",
+          { opacity: 0, y: 48 },
+          { opacity: 1, y: 0, duration: 0.7 },
+          "-=0.5",
+        )
+        .fromTo(
+          ".hero-desc",
+          { opacity: 0, y: 20 },
+          { opacity: 1, y: 0, duration: 0.6 },
+          "-=0.4",
+        )
+        .fromTo(
+          ".hero-cta-wrap",
+          { opacity: 0, y: 16 },
+          { opacity: 1, y: 0, duration: 0.5 },
+          "-=0.35",
+        )
+        .fromTo(
+          ".hero-scroll",
+          { opacity: 0 },
+          { opacity: 1, duration: 0.4 },
+          "-=0.1",
+        );
     }, heroRef);
     return () => ctx.revert();
   }, []);
@@ -198,7 +227,10 @@ export default function Home() {
       if (i !== 0) gsap.set(el, { xPercent: 100, opacity: 0 });
     });
     if (dotsRef.current[0]) {
-      gsap.set(dotsRef.current[0], { width: 24, backgroundColor: "hsl(221,83%,53%)" });
+      gsap.set(dotsRef.current[0], {
+        width: 24,
+        backgroundColor: "hsl(221,83%,53%)",
+      });
     }
 
     const numTransitions = MODES.length - 1;
@@ -225,10 +257,27 @@ export default function Home() {
       const enterDot = dotsRef.current[i + 1];
       const t = i;
 
-      tl.to(leaving, { xPercent: -18, opacity: 0, duration: 0.5, ease: "power2.inOut" }, t)
-        .fromTo(entering, { xPercent: 100, opacity: 0 }, { xPercent: 0, opacity: 1, duration: 0.5, ease: "power2.inOut" }, t)
-        .to(leaveDot, { width: 6, backgroundColor: "hsl(220,13%,85%)", duration: 0.3 }, t)
-        .to(enterDot, { width: 24, backgroundColor: "hsl(221,83%,53%)", duration: 0.3 }, t);
+      tl.to(
+        leaving,
+        { xPercent: -18, opacity: 0, duration: 0.5, ease: "power2.inOut" },
+        t,
+      )
+        .fromTo(
+          entering,
+          { xPercent: 100, opacity: 0 },
+          { xPercent: 0, opacity: 1, duration: 0.5, ease: "power2.inOut" },
+          t,
+        )
+        .to(
+          leaveDot,
+          { width: 6, backgroundColor: "hsl(220,13%,85%)", duration: 0.3 },
+          t,
+        )
+        .to(
+          enterDot,
+          { width: 24, backgroundColor: "hsl(221,83%,53%)", duration: 0.3 },
+          t,
+        );
     }
 
     return () => {
@@ -242,24 +291,51 @@ export default function Home() {
       {/* ═══════════════════════════════════════════
           NAV — translucent, blurs over any bg
           ═══════════════════════════════════════════ */}
-      <nav className="fixed top-0 left-0 right-0 z-50 backdrop-blur-xl bg-white/70 border-b border-slate-200/60">
+      <nav className="fixed top-0 left-0 right-0 z-50 backdrop-blur-xl bg-white border-b border-slate-200/60">
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
           <a href="#top" className="flex items-center gap-2.5">
-            <img src="/logo-transparent.png" alt="Rehnuma" className="w-8 h-8 object-contain" />
+            <img
+              src="/logo-transparent.png"
+              alt="Rehnuma"
+              className="w-8 h-8 object-contain"
+            />
             <span className="font-semibold text-base tracking-tight">
-              Rehnuma <span className="text-muted-foreground text-sm font-normal ml-1">رہنما</span>
+              Rehnuma{" "}
+              <span className="text-muted-foreground text-sm font-normal ml-1">
+                رہنما
+              </span>
             </span>
           </a>
 
           <div className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600">
-            <a href="#features"     className="hover:text-primary transition-colors">Features</a>
-            <a href="#how-it-works" className="hover:text-primary transition-colors">How it works</a>
-            <a href="#modes-showcase" className="hover:text-primary transition-colors">Modes</a>
-            <a href="#about"        className="hover:text-primary transition-colors">About</a>
+            <a
+              href="#features"
+              className="hover:text-primary transition-colors"
+            >
+              Features
+            </a>
+            <a
+              href="#how-it-works"
+              className="hover:text-primary transition-colors"
+            >
+              How it works
+            </a>
+            <a
+              href="#modes-showcase"
+              className="hover:text-primary transition-colors"
+            >
+              Modes
+            </a>
+            <a href="#about" className="hover:text-primary transition-colors">
+              About
+            </a>
           </div>
 
           <div className="flex items-center gap-2">
-            <a href="#features" className="hidden sm:inline-flex btn btn-sm btn-ghost">
+            <a
+              href="#features"
+              className="hidden sm:inline-flex btn btn-sm btn-ghost"
+            >
               Learn more
             </a>
             <button
@@ -275,55 +351,41 @@ export default function Home() {
       </nav>
 
       {/* ═══════════════════════════════════════════
-          HERO — DARK with Prism animated bg
+          HERO — WHITE / LIGHT
           ═══════════════════════════════════════════ */}
       <section
         id="top"
         ref={heroRef}
-        className="relative min-h-[100dvh] flex flex-col items-center justify-center pt-16 px-6 overflow-hidden bg-slate-950 text-white"
+        className="relative min-h-[100dvh] flex flex-col items-center justify-center pt-16 px-6 overflow-hidden bg-white"
       >
-        {/* CSS gradient fallback — always renders, looks great if WebGL fails */}
-        <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
-          <div className="absolute top-1/4 left-1/3 w-[700px] h-[700px] rounded-full bg-blue-600/40 blur-[120px] animate-pulse" style={{ animationDuration: "6s" }} />
-          <div className="absolute bottom-1/4 right-1/4 w-[600px] h-[600px] rounded-full bg-violet-600/40 blur-[120px] animate-pulse" style={{ animationDuration: "8s", animationDelay: "1s" }} />
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full bg-cyan-500/30 blur-[100px] animate-pulse" style={{ animationDuration: "10s", animationDelay: "2s" }} />
-        </div>
-        {/* Prism WebGL background (on top of fallback, hides it when WebGL works) */}
-        <div className="absolute inset-0 z-[1] pointer-events-none opacity-90">
-          <Prism
-            animationType="rotate"
-            timeScale={0.4}
-            height={3.5}
-            baseWidth={5.5}
-            scale={3.4}
-            glow={1.2}
-            noise={0.3}
-            bloom={1.1}
-            hueShift={0}
-            colorFrequency={1}
-            transparent
-          />
-        </div>
-        {/* Soft vignette for text readability */}
-        <div className="absolute inset-0 z-[2] pointer-events-none bg-gradient-to-b from-slate-950/40 via-transparent to-slate-950" />
+        {/* Subtle dot grid */}
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            backgroundImage: "radial-gradient(circle at 1px 1px, #dce6f5 1px, transparent 0)",
+            backgroundSize: "36px 36px",
+          }}
+        />
+        {/* Soft blue radial glow behind headline */}
+        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[500px] rounded-full bg-blue-100/70 blur-3xl pointer-events-none" />
 
         <div className="relative z-10 max-w-4xl mx-auto text-center space-y-6">
-          <div className="hero-eyebrow opacity-0 inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-white/15 bg-white/5 backdrop-blur text-xs font-medium text-white/80">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+          <div className="hero-eyebrow opacity-0 inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-blue-200 bg-blue-50 text-xs font-semibold text-blue-700">
+            <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse" />
             Built for the YMF × Replit AI Buildathon 2026
           </div>
 
           <h1
-            className="font-bold tracking-tight"
+            className="font-bold tracking-tight text-slate-900"
             style={{ fontSize: "clamp(2.8rem, 7vw, 5.5rem)", lineHeight: 1.08 }}
           >
             <div className="hero-line-1 opacity-0">Navigate Pakistan's</div>
-            <div className="hero-line-2 opacity-0 bg-gradient-to-r from-blue-400 via-cyan-300 to-violet-400 bg-clip-text text-transparent">
+            <div className="hero-line-2 opacity-0 text-primary">
               digital world.
             </div>
           </h1>
 
-          <p className="hero-desc opacity-0 text-lg text-white/70 max-w-xl mx-auto leading-relaxed">
+          <p className="hero-desc opacity-0 text-lg text-slate-600 max-w-xl mx-auto leading-relaxed">
             Rehnuma sees your screen, speaks in Urdu or English, and guides you
             through government portals — step by step.
           </p>
@@ -334,35 +396,35 @@ export default function Home() {
               onClick={() => setDialogOpen(true)}
               className="btn btn-md btn-primary"
             >
-              <img src="/logo-transparent.png" alt="" className="w-5 h-5 object-contain brightness-0 invert" />
+              <img
+                src="/logo-transparent.png"
+                alt=""
+                className="w-5 h-5 object-contain brightness-0 invert"
+              />
               Start Session
             </button>
             <button
               onClick={() => setDialogOpen(true)}
               className="btn btn-md btn-secondary"
-              style={{
-                background: "rgba(255,255,255,0.08)",
-                color: "#fff",
-                borderColor: "rgba(255,255,255,0.2)",
-                boxShadow: "inset 0 1px 0 rgba(255,255,255,0.1), inset 0 -2px 0 rgba(255,255,255,0.1)",
-              }}
             >
               Try Demo
             </button>
           </div>
 
-          {/* Tiny social proof row */}
-          <div className="hero-cta-wrap opacity-0 flex items-center justify-center gap-6 pt-6 text-[11px] uppercase tracking-widest text-white/40 font-semibold">
+          {/* Social proof row */}
+          <div className="hero-cta-wrap opacity-0 flex items-center justify-center gap-6 pt-6 text-[11px] uppercase tracking-widest text-slate-400 font-semibold">
             <span>BISP</span>
-            <span className="w-1 h-1 rounded-full bg-white/20" />
+            <span className="w-1 h-1 rounded-full bg-slate-300" />
             <span>NADRA</span>
-            <span className="w-1 h-1 rounded-full bg-white/20" />
+            <span className="w-1 h-1 rounded-full bg-slate-300" />
             <span>FBR</span>
           </div>
         </div>
 
-        <div className="hero-scroll opacity-0 absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-white/40">
-          <span className="text-[11px] font-medium uppercase tracking-widest">Scroll</span>
+        <div className="hero-scroll opacity-0 absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-slate-400">
+          <span className="text-[11px] font-medium uppercase tracking-widest">
+            Scroll
+          </span>
           <ChevronDown className="w-4 h-4 animate-bounce" />
         </div>
       </section>
@@ -370,17 +432,23 @@ export default function Home() {
       {/* ═══════════════════════════════════════════
           FEATURES — WHITE bg
           ═══════════════════════════════════════════ */}
-      <section id="features" className="bg-white py-24 px-6 border-y border-slate-200">
+      <section
+        id="features"
+        className="bg-white py-24 px-6 border-y border-slate-200"
+      >
         <div className="max-w-6xl mx-auto">
           <div className="max-w-2xl mx-auto text-center mb-16 space-y-3">
-            <p className="text-xs font-bold uppercase tracking-widest text-primary">Features</p>
+            <p className="text-xs font-bold uppercase tracking-widest text-primary">
+              Features
+            </p>
             <h2 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900">
-              Built for the way<br />
+              Built for the way
+              <br />
               <span className="text-primary">Pakistanis actually work.</span>
             </h2>
             <p className="text-base text-slate-600 leading-relaxed pt-2">
-              Voice, vision, language, and privacy — fused into a single companion
-              that respects your time and your data.
+              Voice, vision, language, and privacy — fused into a single
+              companion that respects your time and your data.
             </p>
           </div>
 
@@ -392,14 +460,22 @@ export default function Home() {
                   key={i}
                   className="group relative bg-white border border-slate-200 rounded-2xl p-6 hover:border-blue-300 transition-all"
                   style={{
-                    boxShadow: "inset 0 1px 0 #fff, 0 1px 2px rgba(15,23,42,0.04), 0 8px 24px -12px rgba(37,99,235,0.08)",
+                    boxShadow:
+                      "inset 0 1px 0 #fff, 0 1px 2px rgba(15,23,42,0.04), 0 8px 24px -12px rgba(37,99,235,0.08)",
                   }}
                 >
                   <div className="w-11 h-11 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center mb-4 group-hover:bg-primary group-hover:border-primary transition-colors">
-                    <Icon className="w-5 h-5 text-primary group-hover:text-white transition-colors" strokeWidth={2} />
+                    <Icon
+                      className="w-5 h-5 text-primary group-hover:text-white transition-colors"
+                      strokeWidth={2}
+                    />
                   </div>
-                  <h3 className="font-semibold text-slate-900 text-base mb-1.5">{f.title}</h3>
-                  <p className="text-sm text-slate-600 leading-relaxed">{f.desc}</p>
+                  <h3 className="font-semibold text-slate-500 text-base mb-1.5">
+                    {f.title}
+                  </h3>
+                  <p className="text-sm text-slate-600 leading-relaxed">
+                    {f.desc}
+                  </p>
                 </div>
               );
             })}
@@ -408,28 +484,21 @@ export default function Home() {
       </section>
 
       {/* ═══════════════════════════════════════════
-          HOW IT WORKS — DARK bg
+          HOW IT WORKS — WHITE bg
           ═══════════════════════════════════════════ */}
-      <section id="how-it-works" className="relative bg-slate-950 text-white py-24 px-6 overflow-hidden">
-        {/* Subtle grid overlay */}
-        <div
-          className="absolute inset-0 opacity-[0.07] pointer-events-none"
-          style={{
-            backgroundImage: "radial-gradient(circle at 1px 1px, white 1px, transparent 0)",
-            backgroundSize: "32px 32px",
-          }}
-        />
-        {/* Blue ambient glow */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] rounded-full bg-blue-500/10 blur-3xl pointer-events-none" />
-
+      <section
+        id="how-it-works"
+        className="relative bg-slate-50 py-24 px-6 overflow-hidden border-y border-slate-200"
+      >
         <div className="relative max-w-6xl mx-auto">
           <div className="max-w-2xl mx-auto text-center mb-16 space-y-3">
-            <p className="text-xs font-bold uppercase tracking-widest text-blue-400">How it works</p>
-            <h2 className="text-4xl sm:text-5xl font-bold tracking-tight">
-              Four steps,<br />
-              <span className="bg-gradient-to-r from-blue-400 to-cyan-300 bg-clip-text text-transparent">
-                from zero to done.
-              </span>
+            <p className="text-xs font-bold uppercase tracking-widest text-primary">
+              How it works
+            </p>
+            <h2 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900">
+              Four steps,
+              <br />
+              <span className="text-primary">from zero to done.</span>
             </h2>
           </div>
 
@@ -437,15 +506,20 @@ export default function Home() {
             {STEPS.map((s, i) => (
               <div
                 key={i}
-                className="relative rounded-2xl p-6 bg-white/[0.03] border border-white/10 hover:border-white/25 hover:bg-white/[0.06] transition-all"
+                className="relative rounded-2xl p-6 bg-white border border-slate-200 hover:border-blue-300 hover:shadow-md transition-all"
+                style={{ boxShadow: "0 1px 3px rgba(15,23,42,0.04), 0 8px 24px -12px rgba(37,99,235,0.06)" }}
               >
-                <div className="text-[3rem] font-black leading-none text-white/10 mb-3">
+                <div className="text-[3rem] font-black leading-none text-blue-100 mb-3">
                   {s.n}
                 </div>
-                <h3 className="font-semibold text-white text-lg mb-2">{s.title}</h3>
-                <p className="text-sm text-white/60 leading-relaxed">{s.desc}</p>
+                <h3 className="font-semibold text-slate-900 text-lg mb-2">
+                  {s.title}
+                </h3>
+                <p className="text-sm text-slate-600 leading-relaxed">
+                  {s.desc}
+                </p>
                 {i < STEPS.length - 1 && (
-                  <ArrowRight className="hidden lg:block absolute top-1/2 -right-3 w-5 h-5 text-white/20" />
+                  <ArrowRight className="hidden lg:block absolute top-1/2 -right-3 w-5 h-5 text-slate-300" />
                 )}
               </div>
             ))}
@@ -476,25 +550,34 @@ export default function Home() {
             {MODES.map((mode, i) => (
               <div
                 key={mode.id}
-                ref={(el) => { if (el) panelsRef.current[i] = el; }}
+                ref={(el) => {
+                  if (el) panelsRef.current[i] = el;
+                }}
                 className="absolute inset-0 flex flex-col lg:flex-row items-center gap-8 lg:gap-16 px-0"
                 style={{ willChange: "transform, opacity" }}
               >
                 {/* Text */}
                 <div className="flex-1 space-y-5 text-left">
                   <div className="flex items-center gap-3">
-                    <span className={`text-xs font-bold uppercase tracking-widest ${mode.textColor}`}>
+                    <span
+                      className={`text-xs font-bold uppercase tracking-widest ${mode.textColor}`}
+                    >
                       {mode.num}
                     </span>
                     <div className={`h-px flex-1 ${mode.lightBg}`} />
-                    <span className={`text-xs font-semibold ${mode.textColor} ${mode.lightBg} ${mode.lightBorder} border px-2.5 py-1 rounded-full`}>
+                    <span
+                      className={`text-xs font-semibold ${mode.textColor} ${mode.lightBg} ${mode.lightBorder} border px-2.5 py-1 rounded-full`}
+                    >
                       {mode.label}
                     </span>
                   </div>
 
                   <h2
                     className="font-bold text-slate-900 whitespace-pre-line"
-                    style={{ fontSize: "clamp(1.8rem, 3.6vw, 2.8rem)", lineHeight: 1.12 }}
+                    style={{
+                      fontSize: "clamp(1.8rem, 3.6vw, 2.8rem)",
+                      lineHeight: 1.12,
+                    }}
                   >
                     {mode.headline}
                   </h2>
@@ -505,8 +588,14 @@ export default function Home() {
 
                   <ul className="space-y-2">
                     {mode.points.map((pt, j) => (
-                      <li key={j} className="flex items-start gap-2.5 text-sm text-slate-700">
-                        <CheckCircle2 className="mt-0.5 w-4 h-4 shrink-0" style={{ color: mode.hex }} />
+                      <li
+                        key={j}
+                        className="flex items-start gap-2.5 text-sm text-slate-700"
+                      >
+                        <CheckCircle2
+                          className="mt-0.5 w-4 h-4 shrink-0"
+                          style={{ color: mode.hex }}
+                        />
                         {pt}
                       </li>
                     ))}
@@ -529,8 +618,12 @@ export default function Home() {
                       boxShadow: `inset 0 1px 0 rgba(255,255,255,.9), 0 20px 60px -20px ${mode.hex}40`,
                     }}
                   >
-                    <div className={`absolute w-72 h-72 rounded-full border ${mode.lightBorder} opacity-40`} />
-                    <div className={`absolute w-52 h-52 rounded-full border ${mode.lightBorder} opacity-60`} />
+                    <div
+                      className={`absolute w-72 h-72 rounded-full border ${mode.lightBorder} opacity-40`}
+                    />
+                    <div
+                      className={`absolute w-52 h-52 rounded-full border ${mode.lightBorder} opacity-60`}
+                    />
                     <img
                       src={mode.svg}
                       alt={`${mode.label} illustration`}
@@ -553,11 +646,14 @@ export default function Home() {
             {MODES.map((_, i) => (
               <div
                 key={i}
-                ref={(el) => { if (el) dotsRef.current[i] = el; }}
+                ref={(el) => {
+                  if (el) dotsRef.current[i] = el;
+                }}
                 className="h-1.5 rounded-full"
                 style={{
                   width: i === 0 ? 24 : 6,
-                  backgroundColor: i === 0 ? "hsl(221,83%,53%)" : "hsl(220,13%,85%)",
+                  backgroundColor:
+                    i === 0 ? "hsl(221,83%,53%)" : "hsl(220,13%,85%)",
                 }}
               />
             ))}
@@ -566,41 +662,43 @@ export default function Home() {
       </section>
 
       {/* ═══════════════════════════════════════════
-          ABOUT / TRUST — DARK bg
+          ABOUT / TRUST — WHITE bg
           ═══════════════════════════════════════════ */}
-      <section id="about" className="relative bg-slate-900 text-white py-24 px-6 overflow-hidden">
-        <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-        <div className="absolute bottom-1/2 right-1/4 w-[400px] h-[400px] rounded-full bg-violet-500/10 blur-3xl pointer-events-none" />
-
+      <section
+        id="about"
+        className="relative bg-white py-24 px-6 overflow-hidden border-b border-slate-200"
+      >
         <div className="relative max-w-6xl mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center">
             <div className="space-y-5">
-              <p className="text-xs font-bold uppercase tracking-widest text-violet-400">About Rehnuma</p>
-              <h2 className="text-4xl sm:text-5xl font-bold tracking-tight">
-                A companion built<br />
-                <span className="bg-gradient-to-r from-violet-400 to-blue-400 bg-clip-text text-transparent">
-                  for everyone.
-                </span>
-              </h2>
-              <p className="text-base text-white/70 leading-relaxed">
-                Government portals shouldn't require a degree to use. Rehnuma was born
-                from late-night calls with parents trying to renew CNICs, file taxes, or
-                apply for Ehsaas — and the realisation that voice + vision could bridge
-                that gap for tens of millions of Pakistanis.
+              <p className="text-xs font-bold uppercase tracking-widest text-primary">
+                About Rehnuma
               </p>
-              <p className="text-base text-white/70 leading-relaxed">
+              <h2 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900">
+                A companion built
+                <br />
+                <span className="text-primary">for everyone.</span>
+              </h2>
+              <p className="text-base text-slate-600 leading-relaxed">
+                Government portals shouldn't require a degree to use. Rehnuma
+                was born from late-night calls with parents trying to renew
+                CNICs, file taxes, or apply for Ehsaas — and the realisation
+                that voice + vision could bridge that gap for tens of millions
+                of Pakistanis.
+              </p>
+              <p className="text-base text-slate-600 leading-relaxed">
                 We're privacy-first, open about our limits, and committed to the
-                idea that AI should disappear into the background — only stepping
-                forward when you actually need it.
+                idea that AI should disappear into the background — only
+                stepping forward when you actually need it.
               </p>
 
               <div className="flex flex-wrap gap-3 pt-3">
-                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs font-medium">
-                  <Lock className="w-3.5 h-3.5 text-emerald-400" />
+                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-medium text-emerald-700">
+                  <Lock className="w-3.5 h-3.5 text-emerald-500" />
                   On-device PII vault
                 </div>
-                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs font-medium">
-                  <Sparkles className="w-3.5 h-3.5 text-violet-400" />
+                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-violet-50 border border-violet-200 text-xs font-medium text-violet-700">
+                  <Sparkles className="w-3.5 h-3.5 text-violet-500" />
                   Powered by LiveKit + Replit AI
                 </div>
               </div>
@@ -610,11 +708,16 @@ export default function Home() {
               {TRUST.map((t, i) => (
                 <div
                   key={i}
-                  className="rounded-2xl p-6 bg-white/[0.04] border border-white/10 hover:bg-white/[0.07] hover:border-white/20 transition-all"
+                  className="rounded-2xl p-6 bg-slate-50 border border-slate-200 hover:border-blue-300 hover:bg-blue-50/50 transition-all"
+                  style={{ boxShadow: "0 1px 3px rgba(15,23,42,0.04)" }}
                 >
-                  <div className="text-3xl font-black text-white tracking-tight">{t.v}</div>
-                  <div className="text-sm font-semibold text-white mt-1">{t.label}</div>
-                  <div className="text-xs text-white/50 mt-1">{t.sub}</div>
+                  <div className="text-3xl font-black text-primary tracking-tight">
+                    {t.v}
+                  </div>
+                  <div className="text-sm font-semibold text-slate-900 mt-1">
+                    {t.label}
+                  </div>
+                  <div className="text-xs text-slate-500 mt-1">{t.sub}</div>
                 </div>
               ))}
             </div>
@@ -623,9 +726,9 @@ export default function Home() {
       </section>
 
       {/* ═══════════════════════════════════════════
-          FINAL CTA — WHITE bg
+          FINAL CTA — LIGHT bg
           ═══════════════════════════════════════════ */}
-      <section className="bg-white py-24 px-6 text-center border-y border-slate-200">
+      <section className="bg-slate-50 py-24 px-6 text-center border-y border-slate-200">
         <div className="max-w-2xl mx-auto space-y-6">
           <h2 className="text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">
             Ready to get started?
@@ -640,7 +743,11 @@ export default function Home() {
               onClick={() => setDialogOpen(true)}
               className="btn btn-lg btn-primary"
             >
-              <img src="/logo-transparent.png" alt="" className="w-5 h-5 object-contain brightness-0 invert" />
+              <img
+                src="/logo-transparent.png"
+                alt=""
+                className="w-5 h-5 object-contain brightness-0 invert"
+              />
               Start a Free Session
               <ArrowRight className="w-4 h-4" />
             </button>
@@ -652,20 +759,35 @@ export default function Home() {
       </section>
 
       {/* ═══════════════════════════════════════════
-          FOOTER — DARK bg
+          FOOTER — WHITE bg
           ═══════════════════════════════════════════ */}
-      <footer className="bg-slate-950 text-white/60 py-10 px-6 border-t border-white/5">
+      <footer className="bg-white text-slate-500 py-10 px-6 border-t border-slate-200">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-sm">
           <div className="flex items-center gap-3">
-            <img src="/logo-transparent.png" alt="Rehnuma" className="w-6 h-6 object-contain" />
-            <span className="font-semibold text-white">Rehnuma</span>
-            <span className="text-white/40 hidden sm:inline">— AI Companion for Pakistan</span>
+            <img
+              src="/logo-transparent.png"
+              alt="Rehnuma"
+              className="w-6 h-6 object-contain"
+            />
+            <span className="font-semibold text-slate-900">Rehnuma</span>
+            <span className="text-slate-400 hidden sm:inline">
+              — AI Companion for Pakistan
+            </span>
           </div>
-          <div className="flex items-center gap-5 text-xs">
-            <a href="#features" className="hover:text-white transition-colors">Features</a>
-            <a href="#how-it-works" className="hover:text-white transition-colors">How it works</a>
-            <a href="#about" className="hover:text-white transition-colors">About</a>
-            <span className="text-white/30">YMF × Replit · 2026</span>
+          <div className="flex items-center gap-5 text-xs text-slate-500">
+            <a href="#features" className="hover:text-primary transition-colors">
+              Features
+            </a>
+            <a
+              href="#how-it-works"
+              className="hover:text-primary transition-colors"
+            >
+              How it works
+            </a>
+            <a href="#about" className="hover:text-primary transition-colors">
+              About
+            </a>
+            <span className="text-slate-300">YMF × Replit · 2026</span>
           </div>
         </div>
       </footer>
