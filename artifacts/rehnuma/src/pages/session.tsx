@@ -259,6 +259,7 @@ function SessionHeader() {
   return (
     <header className="h-14 border-b border-border bg-card flex items-center justify-between px-4 shrink-0 shadow-sm">
       <div className="flex items-center gap-3">
+        <img src="/logo-transparent.png" alt="Rehnuma" className="w-7 h-7 object-contain" />
         <span className="font-semibold text-foreground tracking-tight text-base">Rehnuma</span>
         {isDemoMode && (
           <span className="text-[10px] uppercase font-bold tracking-wider bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full border border-amber-200">
