@@ -1,0 +1,615 @@
+import {
+    LiveKitRoom,
+    RoomAudioRenderer,
+    BarVisualizer,
+    useVoiceAssistant,
+    ControlBar,
+    ParticipantTile,
+    useTracks,
+    useParticipants,
+    useConnectionState
+} from '@livekit/components-react'
+import '@livekit/components-styles'
+import { useCallback, useState, useEffect } from 'react'
+import axiosInstance from '@/lib/axios'
+import { useToast } from '@/hooks/use-toast'
+import {
+    AlertCircle,
+    Users,
+    Activity,
+    ScreenShare,
+    Camera,
+    Mic,
+    Server,
+    Zap,
+    Radio
+} from 'lucide-react'
+import { Track } from 'livekit-client'
+import Sidebar from '@/components/sidebar'
+import { SidebarProvider } from '@/components/ui/sidebar'
+
+function AgentStatusPanel() {
+    const { state } = useVoiceAssistant()
+    const connectionState = useConnectionState()
+
+    const getStatusColor = () => {
+        switch (connectionState) {
+            case 'connected':
+                return 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30'
+            case 'connecting':
+                return 'bg-blue-500/20 text-blue-400 border-blue-500/30'
+            case 'disconnected':
+                return 'bg-slate-500/20 text-slate-400 border-slate-500/30'
+            case 'reconnecting':
+                return 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30'
+            default:
+                return 'bg-slate-400/20 text-slate-400 border-slate-400/30'
+        }
+    }
+
+    const getStateGradient = () => {
+        switch (state) {
+            case 'speaking':
+                return 'from-emerald-500/30 to-emerald-500/10'
+            case 'listening':
+                return 'from-blue-500/30 to-blue-500/10'
+            case 'thinking':
+                return 'from-purple-500/30 to-purple-500/10'
+            case 'disconnected':
+                return 'from-slate-500/20 to-transparent'
+            default:
+                return 'from-yellow-500/20 to-transparent'
+        }
+    }
+
+    const getStateIcon = () => {
+        switch (state) {
+            case 'speaking':
+                return <Mic className="w-5 h-5" />
+            case 'listening':
+                return <Radio className="w-5 h-5" />
+            case 'thinking':
+                return <Zap className="w-5 h-5" />
+            case 'disconnected':
+                return <AlertCircle className="w-5 h-5" />
+            default:
+                return <Activity className="w-5 h-5" />
+        }
+    }
+
+    return (
+        <div className="flex flex-col gap-3">
+            {/* Connection Status Card */}
+            <div className="group relative flex items-center gap-3 px-4 py-3 rounded-2xl bg-white/[0.03] border border-white/5 hover:bg-white/[0.06] transition-all duration-300 cursor-help backdrop-blur-sm">
+                <div
+                    className={`relative flex items-center justify-center w-9 h-9 rounded-xl ${getStatusColor()} transition-all duration-300`}
+                >
+                    <Server className="w-4 h-4 transition-colors duration-300 group-hover:text-white" />
+                    <div className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-[#08060F] bg-emerald-500 shadow-[0_0_8px_rgba(52,211,153,0.6)]" />
+                </div>
+                <div className="flex flex-col">
+                    <p className="text-[10px] font-mono text-slate-500 uppercase tracking-widest">
+                        Network
+                    </p>
+                    <p className="text-sm font-medium text-white capitalize">
+                        {connectionState}
+                    </p>
+                </div>
+                <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-white/0 via-white/[0.02] to-white/0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+            </div>
+
+            {/* Agent State Card */}
+            <div className="group relative flex items-center gap-3 px-4 py-3 rounded-2xl bg-white/[0.03] border border-white/5 hover:bg-white/[0.06] transition-all duration-300 cursor-help backdrop-blur-sm">
+                <div
+                    className={`relative flex items-center justify-center w-9 h-9 rounded-xl ${getStatusColor()} transition-all duration-300`}
+                >
+                    <div
+                        className={`absolute inset-0 rounded-xl bg-gradient-to-br ${getStateGradient()} blur-xl transition-all duration-500 opacity-0 group-hover:opacity-100`}
+                    />
+                    <div className="relative z-10">{getStateIcon()}</div>
+                    {state !== 'disconnected' && state !== 'idle' && (
+                        <div
+                            className={`absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full border-2 border-[#08060F] animate-pulse ${
+                                state === 'speaking'
+                                    ? 'bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.8)]'
+                                    : state === 'listening'
+                                      ? 'bg-blue-400 shadow-[0_0_10px_rgba(96,165,250,0.8)]'
+                                      : state === 'thinking'
+                                        ? 'bg-purple-400 shadow-[0_0_10px_rgba(192,132,252,0.8)]'
+                                        : 'bg-slate-400'
+                            }`}
+                        />
+                    )}
+                </div>
+                <div className="flex flex-col">
+                    <p className="text-[10px] font-mono text-slate-500 uppercase tracking-widest">
+                        Agent
+                    </p>
+                    <p className="text-sm font-medium text-white capitalize">
+                        {state === 'idle' ? 'Ready' : state}
+                    </p>
+                </div>
+                <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-white/0 via-white/[0.02] to-white/0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+            </div>
+        </div>
+    )
+}
+
+function AgentVisualizer() {
+    const { state, audioTrack } = useVoiceAssistant()
+
+    return (
+        <div className="flex flex-col items-center justify-center w-full max-w-3xl mx-auto h-[400px]">
+            <div className="relative flex items-center justify-center w-full h-full card-glass overflow-hidden group border-white/5 bg-black/20">
+                {/* Dynamic Glow background based on state */}
+                <div
+                    className={`absolute inset-0 opacity-20 transition-all duration-700 blur-3xl group-hover:opacity-30
+          ${state === 'listening' ? 'bg-blue-500/40 scale-110' : ''}
+          ${state === 'speaking' ? 'bg-emerald-500/40 scale-105' : ''}
+          ${state === 'thinking' ? 'bg-purple-500/40 animate-pulse' : ''}
+          ${state === 'disconnected' ? 'bg-slate-500/20' : ''}
+          ${state === 'initializing' ? 'bg-yellow-500/30' : ''}
+          `}
+                />
+
+                {/* Core Visualizer */}
+                <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                    <div
+                        className={`w-40 h-40 rounded-full border border-white/5 transition-all duration-1000 ${state === 'speaking' ? 'scale-150 opacity-10' : 'scale-100 opacity-5'}`}
+                    />
+                    <div
+                        className={`absolute w-64 h-64 rounded-full border border-white/5 transition-all duration-1000 ${state === 'speaking' ? 'scale-125 opacity-10' : 'scale-100 opacity-5'}`}
+                    />
+                </div>
+
+                {/* LiveKit BarVisualizer */}
+                <div className="h-48 z-10 flex items-center justify-center w-full px-12">
+                    <div className="w-full h-full [&>div]:bg-white/80 [&>div]:rounded-full [&>div]:mx-[3px]">
+                        <BarVisualizer
+                            state={state}
+                            trackRef={audioTrack}
+                            className="w-full h-full flex items-center justify-center"
+                        />
+                    </div>
+                </div>
+
+                {/* Modern Status Badge inside bottom of visualizer */}
+                <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-3 px-5 py-2.5 bg-black/40 rounded-full border border-white/10 shadow-lg backdrop-blur-md">
+                    <div
+                        className={`w-2.5 h-2.5 rounded-full ${
+                            state === 'speaking'
+                                ? 'bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.8)]'
+                                : state === 'listening'
+                                  ? 'bg-blue-400 shadow-[0_0_10px_rgba(96,165,250,0.8)]'
+                                  : state === 'thinking'
+                                    ? 'bg-purple-400 shadow-[0_0_10px_rgba(192,132,252,0.8)] animate-pulse'
+                                    : state === 'disconnected'
+                                      ? 'bg-red-400'
+                                      : 'bg-yellow-400'
+                        }`}
+                    />
+                    <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-slate-300">
+                        {state === 'idle' ? 'Ready' : state}
+                    </span>
+                </div>
+            </div>
+        </div>
+    )
+}
+
+function LocalVideo() {
+    const tracks = useTracks([Track.Source.Camera, Track.Source.ScreenShare])
+    const localTracks = tracks.filter((t) => t.participant.isLocal)
+
+    if (localTracks.length === 0) return null
+
+    return (
+        <div className="fixed bottom-28 right-8 flex flex-col gap-4 z-50">
+            {localTracks.map((trackRef) => (
+                <div
+                    key={`${trackRef.participant.identity}-${trackRef.source}`}
+                    className="w-72 rounded-2xl overflow-hidden shadow-2xl border border-white/15 bg-black/50 backdrop-blur-md"
+                >
+                    <div className="absolute top-3 left-3 z-10">
+                        <span className="px-3 py-1.5 text-xs font-medium bg-black/70 backdrop-blur-md rounded-lg text-white border border-white/10 shadow-lg">
+                            {trackRef.source === Track.Source.ScreenShare ? (
+                                <span className="flex items-center gap-2">
+                                    <ScreenShare className="w-3.5 h-3.5 text-blue-400" />{' '}
+                                    Screen Shared
+                                </span>
+                            ) : (
+                                <span className="flex items-center gap-2">
+                                    <Camera className="w-3.5 h-3.5 text-emerald-400" />{' '}
+                                    Camera Active
+                                </span>
+                            )}
+                        </span>
+                    </div>
+                    <div className="[&>video]:w-full [&>video]:h-full [&>video]:object-cover aspect-video">
+                        <ParticipantTile trackRef={trackRef} />
+                    </div>
+                </div>
+            ))}
+        </div>
+    )
+}
+
+function ParticipantsPanel() {
+    const participants = useParticipants()
+
+    if (participants.length <= 1) return null
+
+    return (
+        <div className="card-glass p-4 w-full shadow-xl">
+            <div className="flex items-center justify-between mb-4 border-b border-border-base pb-3">
+                <div className="flex items-center gap-2">
+                    <Users className="w-4 h-4 text-muted-text" />
+                    <span className="text-[11px] font-mono font-bold text-slate-300 uppercase tracking-widest">
+                        Members
+                    </span>
+                </div>
+                <span className="badge badge-indigo text-[10px] px-2 py-0.5">
+                    {participants.length}
+                </span>
+            </div>
+            <div className="space-y-1">
+                {participants.map((participant) => (
+                    <div
+                        key={participant.identity}
+                        className="flex items-center gap-3 p-2 rounded-lg hover:bg-white/[0.04] transition-colors group"
+                    >
+                        <div className="relative flex-none">
+                            <div
+                                className={`w-8 h-8 rounded-full flex items-center justify-center font-display font-bold text-xs ${participant.isLocal ? 'bg-indigo-500/20 text-indigo-400 border border-indigo-500/30' : 'bg-white/5 text-slate-300 border border-white/10'}`}
+                            >
+                                {participant.name?.charAt(0).toUpperCase() ||
+                                    'U'}
+                            </div>
+                            {participant.isSpeaking && (
+                                <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-panel rounded-full flex items-center justify-center">
+                                    <div className="w-2 h-2 bg-emerald-400 rounded-full animate-pulse shadow-[0_0_8px_rgba(52,211,153,0.8)]" />
+                                </div>
+                            )}
+                        </div>
+                        <div className="flex flex-col flex-1 min-w-0">
+                            <span className="text-sm font-body font-medium text-white group-hover:text-indigo-200 transition-colors truncate">
+                                {participant.name || participant.identity}
+                            </span>
+                            {participant.isLocal && (
+                                <span className="text-[10px] font-mono text-muted-text uppercase tracking-widest mt-0.5">
+                                    You
+                                </span>
+                            )}
+                        </div>
+                    </div>
+                ))}
+            </div>
+        </div>
+    )
+}
+
+export function Component() {
+    return (
+        <SidebarProvider>
+            <div className="flex h-screen w-full bg-panel overflow-hidden">
+                <Sidebar />
+                <main className="flex-1 flex flex-col h-full min-w-0 relative">
+                    <StreamContent />
+                </main>
+            </div>
+        </SidebarProvider>
+    )
+}
+
+function StreamContent() {
+    const [token, setToken] = useState<string>('')
+    const [url, setUrl] = useState<string>('')
+    const [roomName, setRoomName] = useState<string>('')
+    const [shouldConnect, setShouldConnect] = useState(false)
+    const [isLoading, setIsLoading] = useState(true)
+    const [error, setError] = useState<string | null>(null)
+    const { toast } = useToast()
+
+    const [enableScreenShare, setEnableScreenShare] = useState(true)
+    const [enableCamera, setEnableCamera] = useState(false)
+    const [enableAudio, setEnableAudio] = useState(true)
+
+    useEffect(() => {
+        const fetchToken = async () => {
+            try {
+                setIsLoading(true)
+                setError(null)
+
+                const response = await axiosInstance.post('/voice/token', {
+                    room_name: `intelloquium-voice-${Date.now()}`,
+                    enable_screen_share: enableScreenShare,
+                    enable_camera: enableCamera,
+                    enable_audio: enableAudio,
+                    metadata: {
+                        userAgent: navigator.userAgent,
+                        timestamp: new Date().toISOString()
+                    }
+                })
+
+                setToken(response.data.token)
+                setUrl(response.data.url)
+                setRoomName(response.data.room_name)
+                setIsLoading(false)
+            } catch (e: unknown) {
+                const errorMessage =
+                    e instanceof Error
+                        ? e.message
+                        : typeof e === 'object' && e !== null && 'response' in e
+                          ? (e as any).response?.data?.detail
+                          : 'Unknown error'
+                setError(errorMessage)
+                setIsLoading(false)
+
+                toast({
+                    title: 'Connection Error',
+                    description: 'Failed to initialize voice agent.',
+                    variant: 'destructive'
+                })
+            }
+        }
+
+        fetchToken()
+    }, [enableScreenShare, enableCamera, enableAudio])
+
+    const handleConnect = useCallback(() => {
+        if (!token || !url) return
+        setShouldConnect(true)
+    }, [token, url])
+
+    const handleDisconnect = useCallback(() => {
+        setShouldConnect(false)
+        toast({
+            title: 'Session Ended',
+            description: 'You have disconnected from the voice agent.'
+        })
+    }, [])
+
+    if (isLoading) {
+        return (
+            <div className="flex h-full items-center justify-center bg-panel w-full">
+                <div className="flex flex-col items-center space-y-6">
+                    <div className="relative w-16 h-16 flex items-center justify-center">
+                        <div className="absolute inset-0 border-4 border-blue-500/20 rounded-full"></div>
+                        <div className="absolute inset-0 border-4 border-blue-400 rounded-full border-t-transparent animate-spin"></div>
+                        <Radio className="w-6 h-6 text-blue-400 animate-pulse" />
+                    </div>
+                    <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-slate-400">
+                        Establishing Secure Link...
+                    </p>
+                </div>
+            </div>
+        )
+    }
+
+    if (error) {
+        return (
+            <div className="flex h-full items-center justify-center bg-panel text-white p-6 w-full">
+                <div className="w-full max-w-lg rounded-[2rem] border border-red-500/20 bg-gradient-to-b from-red-500/10 to-transparent p-10 shadow-2xl backdrop-blur-xl text-center">
+                    <div className="w-20 h-20 bg-red-500/10 rounded-full flex items-center justify-center mx-auto mb-6 border border-red-500/20">
+                        <AlertCircle className="w-10 h-10 text-red-400" />
+                    </div>
+                    <h2 className="text-2xl font-bold text-white mb-3">
+                        Connection Failed
+                    </h2>
+                    <p className="text-slate-400 mb-8 leading-relaxed">
+                        {error}
+                    </p>
+                    <button
+                        onClick={() => window.location.reload()}
+                        className="w-full py-4 bg-white hover:bg-slate-200 text-black rounded-xl font-bold shadow-lg transition-all active:scale-95"
+                    >
+                        Retry Connection
+                    </button>
+                </div>
+            </div>
+        )
+    }
+
+    if (!shouldConnect) {
+        return (
+            <div className="flex h-full items-center justify-center bg-app text-white p-6 w-full relative">
+                <div className="w-full max-w-[600px] card z-10">
+                    <div className="flex items-center gap-5 mb-8 border-b border-border-base pb-6">
+                        <div
+                            className="w-14 h-14 rounded-2xl flex items-center justify-center"
+                            style={{ background: 'var(--gradient-execution)' }}
+                        >
+                            <Radio className="w-7 h-7 text-white" />
+                        </div>
+                        <div>
+                            <h2 className="text-2xl font-display font-bold text-white tracking-tight">
+                                Voice Agent
+                            </h2>
+                            <p className="text-muted-text text-sm font-body mt-1">
+                                Intelloquium AI Voice Interface
+                            </p>
+                        </div>
+                    </div>
+
+                    <div className="space-y-6 mb-8">
+                        <h3 className="text-[11px] font-mono font-bold text-slate-300 uppercase tracking-[0.1em]">
+                            Media Permissions
+                        </h3>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <label className="flex items-center gap-4 p-4 rounded-xl border border-white/5 bg-panel hover:bg-white/[0.05] transition-all cursor-pointer group shadow-sm">
+                                <div
+                                    className={`w-10 h-10 rounded-lg flex items-center justify-center transition-colors ${enableScreenShare ? 'bg-indigo-500/20 text-indigo-400 border border-indigo-500/20' : 'bg-black/50 text-slate-500 border border-white/5'}`}
+                                >
+                                    <ScreenShare className="w-5 h-5" />
+                                </div>
+                                <div className="flex-1">
+                                    <p className="text-sm font-body font-medium text-white group-hover:text-indigo-200 transition-colors">
+                                        Screen Share
+                                    </p>
+                                    <p className="text-[11px] text-muted-text mt-0.5">
+                                        Allow agent to see your screen
+                                    </p>
+                                </div>
+                                <div className="relative inline-flex items-center cursor-pointer">
+                                    <input
+                                        type="checkbox"
+                                        className="sr-only peer"
+                                        checked={enableScreenShare}
+                                        onChange={(e) =>
+                                            setEnableScreenShare(
+                                                e.target.checked
+                                            )
+                                        }
+                                    />
+                                    <div className="w-9 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-500"></div>
+                                </div>
+                            </label>
+
+                            <label className="flex items-center gap-4 p-4 rounded-xl border border-white/5 bg-panel hover:bg-white/[0.05] transition-all cursor-pointer group shadow-sm">
+                                <div
+                                    className={`w-10 h-10 rounded-lg flex items-center justify-center transition-colors ${enableCamera ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/20' : 'bg-black/50 text-slate-500 border border-white/5'}`}
+                                >
+                                    <Camera className="w-5 h-5" />
+                                </div>
+                                <div className="flex-1">
+                                    <p className="text-sm font-body font-medium text-white group-hover:text-emerald-200 transition-colors">
+                                        Camera
+                                    </p>
+                                    <p className="text-[11px] text-muted-text mt-0.5">
+                                        Share your video feed
+                                    </p>
+                                </div>
+                                <div className="relative inline-flex items-center cursor-pointer">
+                                    <input
+                                        type="checkbox"
+                                        className="sr-only peer"
+                                        checked={enableCamera}
+                                        onChange={(e) =>
+                                            setEnableCamera(e.target.checked)
+                                        }
+                                    />
+                                    <div className="w-9 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-500"></div>
+                                </div>
+                            </label>
+                        </div>
+
+                        <div className="bg-panel rounded-xl p-5 border border-border-base flex flex-col justify-center">
+                            <div className="mb-4 flex items-center gap-2">
+                                <Activity className="w-4 h-4 text-muted-text" />
+                                <h3 className="text-xs font-body font-medium text-white">
+                                    Session Details
+                                </h3>
+                            </div>
+                            <div className="space-y-3 font-mono text-[11px] uppercase tracking-wider">
+                                <div className="flex justify-between items-center border-b border-border-base pb-2.5">
+                                    <span className="text-muted-text">
+                                        Room ID
+                                    </span>
+                                    <span className="text-slate-300 truncate max-w-[140px] lowercase tracking-normal">
+                                        {roomName || 'Pending...'}
+                                    </span>
+                                </div>
+                                <div className="flex justify-between items-center border-b border-border-base pb-2.5">
+                                    <span className="text-muted-text">
+                                        Audio
+                                    </span>
+                                    <span className="text-emerald-400 font-bold">
+                                        Default On
+                                    </span>
+                                </div>
+                                <div className="flex justify-between items-center">
+                                    <span className="text-muted-text">
+                                        Latency
+                                    </span>
+                                    <span className="text-cyan-400 font-bold">
+                                        Ultra-low
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="flex gap-3">
+                        <button
+                            onClick={() => (window.location.href = '/')}
+                            className="btn-secondary flex-none"
+                        >
+                            Cancel
+                        </button>
+                        <button
+                            onClick={handleConnect}
+                            className="btn-beacon w-full flex items-center justify-center gap-2"
+                        >
+                            <Mic className="w-4 h-4" /> Start Session
+                        </button>
+                    </div>
+                </div>
+            </div>
+        )
+    }
+
+    return (
+        <div className="flex flex-col h-full bg-app text-white relative overflow-hidden w-full items-center">
+            {/* Decorative background grid from app.css/brand */}
+            <div className="aurora-bg">
+                <div className="aurora-blob bg-indigo-500/20 w-[600px] h-[600px] -top-40 -left-20" />
+                <div className="aurora-blob bg-cyan-500/10 w-[500px] h-[500px] top-40 right-0 animation-delay-2000" />
+            </div>
+
+            <LiveKitRoom
+                serverUrl={url}
+                token={token}
+                connect={shouldConnect}
+                onDisconnected={handleDisconnect}
+                onError={(error) => {
+                    toast({
+                        title: 'Connection Dropped',
+                        description: error.message,
+                        variant: 'destructive'
+                    })
+                }}
+                className="w-full h-full flex flex-col relative z-10"
+                options={{
+                    rtcConfig: { iceServers: [] }
+                }}
+                connectOptions={{
+                    region: 'ap-south-1'
+                }}
+            >
+                {/* Top Header Area */}
+                <div className="w-full p-6 flex justify-between items-start pointer-events-none">
+                    <div className="pointer-events-auto">
+                        <ParticipantsPanel />
+                    </div>
+                </div>
+
+                <RoomAudioRenderer />
+
+                <div className="flex-1 flex flex-col items-center justify-center w-full px-6">
+                    <AgentVisualizer />
+                    <div className="mt-8 w-full max-w-xl">
+                        <AgentStatusPanel />
+                    </div>
+                </div>
+
+                {/* Local Video/Screen Share */}
+                <LocalVideo />
+
+                {/* Control Bar Area */}
+                <div className="w-full pb-8 pt-12 bg-gradient-to-t from-black via-black/80 to-transparent flex justify-center mt-auto">
+                    <div className="bg-white/5 backdrop-blur-xl border border-white/10 p-2 rounded-2xl shadow-2xl">
+                        <ControlBar
+                            controls={{
+                                microphone: enableAudio,
+                                camera: enableCamera,
+                                screenShare: enableScreenShare
+                            }}
+                            className="lk-control-bar [&>.lk-button]:bg-white/10 [&>.lk-button]:hover:bg-white/20 [&>.lk-button]:border-0 [&>.lk-button]:text-white"
+                        />
+                    </div>
+                </div>
+            </LiveKitRoom>
+        </div>
+    )
+}

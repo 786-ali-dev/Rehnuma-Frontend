@@ -1,19 +1,44 @@
 import { useSession, Persona } from "@/context/SessionContext";
-import { Badge } from "@/components/ui/badge";
+import { ChevronDown } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
-const personas: Record<Persona, { label: string, color: string }> = {
-  rehnuma: { label: 'Rehnuma (Friendly)', color: 'bg-primary/20 text-primary border-primary/30' },
-  madadgar: { label: 'Madadgar (Direct)', color: 'bg-blue-500/20 text-blue-500 border-blue-500/30' },
-  ustaad: { label: 'Ustaad (Teacher)', color: 'bg-amber-500/20 text-amber-500 border-amber-500/30' },
-};
+const personas: { id: Persona; label: string; role: string }[] = [
+  { id: 'rehnuma',  label: 'Rehnuma',  role: 'General Companion' },
+  { id: 'madadgar', label: 'Madadgar', role: 'Patient Guide'      },
+  { id: 'ustaad',   label: 'Ustaad',   role: 'Coding Tutor'       },
+];
 
 export function PersonaSwitcher() {
-  const { activePersona } = useSession();
-  const config = personas[activePersona];
+  const { activePersona, setActivePersona } = useSession();
+  const current = personas.find(p => p.id === activePersona)!;
 
   return (
-    <Badge variant="outline" className={config.color}>
-      {config.label}
-    </Badge>
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        data-testid="persona-switcher"
+        className="flex items-center gap-2 px-3 py-1.5 rounded-md border border-border bg-card text-sm font-medium text-foreground hover:bg-secondary transition-colors outline-none"
+      >
+        <span>{current.label}</span>
+        <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-44">
+        {personas.map(p => (
+          <DropdownMenuItem
+            key={p.id}
+            data-testid={`persona-${p.id}`}
+            onClick={() => setActivePersona(p.id)}
+            className="flex flex-col items-start gap-0.5 cursor-pointer"
+          >
+            <span className="font-medium text-sm">{p.label}</span>
+            <span className="text-xs text-muted-foreground">{p.role}</span>
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

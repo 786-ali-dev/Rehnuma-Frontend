@@ -1,32 +1,20 @@
-import { useSession } from "@/context/SessionContext";
-import { CursorOverlay } from "./CursorOverlay";
-import { Loader2 } from "lucide-react";
+import { ExternalLink, MonitorPlay } from "lucide-react";
 
 export function AgentBrowserPanel() {
-  const { agentScreenshot } = useSession();
-
   return (
-    <div className="flex flex-col w-full h-full bg-card border border-border rounded-xl overflow-hidden shadow-sm">
-      <div className="bg-muted/50 border-b border-border px-4 py-2 flex items-center">
-        <div className="flex gap-1.5 mr-4">
-          <div className="w-3 h-3 rounded-full bg-red-500/50" />
-          <div className="w-3 h-3 rounded-full bg-amber-500/50" />
-          <div className="w-3 h-3 rounded-full bg-green-500/50" />
-        </div>
-        <div className="flex-1 bg-background/50 rounded text-xs px-3 py-1.5 text-muted-foreground truncate border border-border/50">
-          Agent Browser
-        </div>
+    <div className="flex flex-col items-center justify-center h-full w-full bg-secondary/40 rounded-xl border border-border text-center p-8 gap-4">
+      <div className="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center">
+        <MonitorPlay className="w-7 h-7 text-primary" />
       </div>
-      <div className="flex-1 relative bg-background flex items-center justify-center overflow-hidden" style={{ aspectRatio: '16/9' }}>
-        {agentScreenshot ? (
-          <img src={agentScreenshot} alt="Agent View" className="w-full h-full object-contain" />
-        ) : (
-          <div className="absolute inset-0 flex flex-col items-center justify-center text-muted-foreground opacity-50 pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle at center, var(--color-border) 1px, transparent 1px)', backgroundSize: '24px 24px' }}>
-            <Loader2 className="w-8 h-8 animate-spin mb-4" />
-            <p className="text-sm">Waiting for agent screen...</p>
-          </div>
-        )}
-        <CursorOverlay />
+      <div>
+        <p className="text-sm font-semibold text-foreground">Agent Browser Window</p>
+        <p className="text-xs text-muted-foreground mt-1 max-w-xs">
+          The agent opens a separate browser window to perform actions. Watch the agent's screen on your desktop.
+        </p>
+      </div>
+      <div className="flex items-center gap-1.5 text-xs text-muted-foreground border border-border rounded-md px-3 py-1.5 bg-card">
+        <ExternalLink className="w-3.5 h-3.5" />
+        <span>Agent running in external window</span>
       </div>
     </div>
   );

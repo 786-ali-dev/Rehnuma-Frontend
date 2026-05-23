@@ -5,45 +5,91 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Loader2 } from "lucide-react";
 
-export function ConnectDialog({ open, onOpenChange }: { open: boolean, onOpenChange: (o: boolean) => void }) {
-  const { setLivekitToken, setIsConnected, setIsDemoMode } = useSession();
+export function ConnectDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
+  const { setLivekitToken, setLivekitUrl, setIsConnected, setIsDemoMode, setRoomName, userId } = useSession();
   const [, setLocation] = useLocation();
-  const [name, setName] = useState("");
+  const [name, setName] = useState(() => localStorage.getItem('rehnuma-display-name') || "");
   const [loading, setLoading] = useState(false);
 
   const handleConnect = async () => {
+    if (!name.trim()) return;
     setLoading(true);
-    // Simulate connection attempt
-    setTimeout(() => {
-      // Always fallback to demo mode for this demo
-      setIsDemoMode(true);
-      setLivekitToken(null);
-      setIsConnected(true);
-      setLoading(false);
-      onOpenChange(false);
-      setLocation("/session");
-    }, 1000);
+    localStorage.setItem('rehnuma-display-name', name.trim());
+
+    const livekitUrl = import.meta.env.VITE_LIVEKIT_URL;
+    const apiBase = import.meta.env.VITE_API_BASE_URL || '/api';
+    const room = `rehnuma-${userId}`;
+
+    if (livekitUrl) {
+      try {
+        const res = await fetch(`${apiBase}/livekit/token?roomName=${room}&participantName=${encodeURIComponent(name.trim())}`);
+        if (res.ok) {
+          const data = await res.json();
+          setLivekitToken(data.token);
+          setLivekitUrl(data.url || livekitUrl);
+          setRoomName(room);
+          setIsConnected(true);
+          setIsDemoMode(false);
+          setLoading(false);
+          onOpenChange(false);
+          setLocation("/session");
+          return;
+        }
+      } catch {
+        // fall through to demo mode
+      }
+    }
+
+    // Demo mode fallback
+    setIsDemoMode(true);
+    setLivekitToken(null);
+    setLivekitUrl(null);
+    setRoomName(room);
+    setLoading(false);
+    onOpenChange(false);
+    setLocation("/session");
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-sm">
         <DialogHeader>
-          <DialogTitle>Connect to Rehnuma</DialogTitle>
+          <DialogTitle>Start Session</DialogTitle>
           <DialogDescription>
-            Enter your name to start the session.
+            Enter your name to connect to the Rehnuma AI agent.
           </DialogDescription>
         </DialogHeader>
-        <div className="space-y-4 py-4">
-          <div className="space-y-2">
-            <Label htmlFor="name">Your Name</Label>
-            <Input id="name" value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Ahmed" />
+        <div className="space-y-4 py-2">
+          <div className="space-y-1.5">
+            <Label htmlFor="connect-name">Display Name</Label>
+            <Input
+              id="connect-name"
+              data-testid="input-display-name"
+              value={name}
+              onChange={e => setName(e.target.value)}
+              placeholder="e.g. Ahmed"
+              onKeyDown={e => e.key === 'Enter' && name.trim() && handleConnect()}
+              autoFocus
+            />
           </div>
+          <p className="text-xs text-muted-foreground">
+            If a backend is not available, the session will run in demo mode automatically.
+          </p>
         </div>
         <DialogFooter>
-          <Button disabled={!name || loading} onClick={handleConnect} className="w-full">
-            {loading ? "Connecting..." : "Start Session"}
+          <Button
+            data-testid="button-connect"
+            disabled={!name.trim() || loading}
+            onClick={handleConnect}
+            className="w-full"
+          >
+            {loading ? (
+              <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Connecting…</>
+            ) : (
+              "Connect"
+            )}
           </Button>
         </DialogFooter>
       </DialogContent>
